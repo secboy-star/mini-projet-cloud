@@ -26,4 +26,9 @@ class PhotoUploadKafkaConfiguration {
     KafkaPhotoUploadPublisher photoUploadPublisher(Producer<String, String> producer, ObjectMapper json) {
         return new KafkaPhotoUploadPublisher(producer, json);
     }
+
+    @Bean
+    KafkaAttendanceFinalizedPublisher attendanceFinalizedPublisher(Producer<String, String> producer, ObjectMapper json) {
+        return new KafkaAttendanceFinalizedPublisher(producer, json);
+    }
 }

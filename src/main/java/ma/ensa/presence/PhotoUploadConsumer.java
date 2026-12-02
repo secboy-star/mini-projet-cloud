@@ -38,6 +38,16 @@ final class PhotoUploadConsumer {
         return pollRecords(consumer, timeout, handler::process);
     }
 
+    static int pollNotifications(Consumer<String, String> consumer, Duration timeout,
+            AttendanceNotificationHandler handler) throws Exception {
+        return pollRecords(consumer, timeout, record -> {
+            String status = handler.process(record);
+            if (!"created".equals(status) && !"already_recorded".equals(status)) {
+                throw new IllegalStateException("No matching finalization for notification");
+            }
+        });
+    }
+
     private static int pollRecords(Consumer<String, String> consumer, Duration timeout, RecordHandler handler)
             throws Exception {
         var records = consumer.poll(timeout);

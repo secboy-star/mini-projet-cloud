@@ -6,14 +6,16 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(name = "presence.kafka.enabled", havingValue = "true")
 class PhotoUploadKafkaConfiguration {
     @Bean(destroyMethod = "close")
+    @ConditionalOnExpression("${presence.kafka.enabled:false} or "
+            + "(${presence.kafka.photo-recognition-enabled:false} and ${presence.recognition.publish-results:false})")
     Producer<String, String> photoUploadProducer(
             @Value("${presence.kafka.bootstrap-servers}") String bootstrapServers) {
         return new KafkaProducer<>(Map.of(
@@ -23,12 +25,23 @@ class PhotoUploadKafkaConfiguration {
     }
 
     @Bean
+    @ConditionalOnProperty(name = "presence.kafka.enabled", havingValue = "true")
     KafkaPhotoUploadPublisher photoUploadPublisher(Producer<String, String> producer, ObjectMapper json) {
         return new KafkaPhotoUploadPublisher(producer, json);
     }
 
     @Bean
+    @ConditionalOnProperty(name = "presence.kafka.enabled", havingValue = "true")
     KafkaAttendanceFinalizedPublisher attendanceFinalizedPublisher(Producer<String, String> producer, ObjectMapper json) {
         return new KafkaAttendanceFinalizedPublisher(producer, json);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = {"presence.kafka.photo-recognition-enabled", "presence.recognition.publish-results"},
+            havingValue = "true")
+    KafkaRecognitionHandler kafkaRecognitionHandler(KafkaRecognitionHandler.Inference inference,
+            Producer<String, String> producer, ObjectMapper json,
+            @Value("${presence.recognition.model-version}") String modelVersion) {
+        return new KafkaRecognitionHandler(inference, new KafkaRecognitionResultPublisher(producer, json), modelVersion);
     }
 }

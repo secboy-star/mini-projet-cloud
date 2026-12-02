@@ -51,19 +51,43 @@ class RecognitionResultKafkaConfiguration {
             ObjectMapper json,
             @Value("${presence.postgres.url}") String url, @Value("${presence.postgres.user:}") String user,
             @Value("${presence.postgres.password:}") String password) {
+        var handler = new RecognitionResultHandler(dataSource(url, user, password), json);
+        return schedulePolling(() -> PhotoUploadConsumer.pollRecognitionResults(
+                recognitionResultConsumer, Duration.ofMillis(500), handler), "Recognition result");
+    }
+
+    @Bean(destroyMethod = "close")
+    @ConditionalOnProperty(name = "presence.kafka.notifications-enabled", havingValue = "true")
+    AutoCloseable attendanceNotificationPolling(
+            @Qualifier("attendanceNotificationConsumer") Consumer<String, String> consumer, ObjectMapper json,
+            @Value("${presence.postgres.url}") String url, @Value("${presence.postgres.user:}") String user,
+            @Value("${presence.postgres.password:}") String password) {
+        var handler = new AttendanceNotificationHandler(dataSource(url, user, password), json);
+        return schedulePolling(() -> PhotoUploadConsumer.pollNotifications(
+                consumer, Duration.ofMillis(500), handler), "Attendance notification");
+    }
+
+    private static PGSimpleDataSource dataSource(String url, String user, String password) {
         var dataSource = new PGSimpleDataSource();
         dataSource.setURL(url);
         dataSource.setUser(user);
         dataSource.setPassword(password);
         dataSource.setSocketTimeout(5);
-        var handler = new RecognitionResultHandler(dataSource, json);
+        return dataSource;
+    }
+
+    private interface Poll {
+        void run() throws Exception;
+    }
+
+    private AutoCloseable schedulePolling(Poll poll, String label) {
         var scheduler = Executors.newSingleThreadScheduledExecutor();
         scheduler.scheduleWithFixedDelay(() -> {
             try {
-                PhotoUploadConsumer.pollRecognitionResults(recognitionResultConsumer, Duration.ofMillis(500), handler);
+                poll.run();
             } catch (Exception failure) {
                 System.getLogger(getClass().getName()).log(System.Logger.Level.WARNING,
-                        "Recognition result intake failed ({0})", failure.getClass().getSimpleName());
+                        "{0} intake failed ({1})", label, failure.getClass().getSimpleName());
             }
         }, 0, 1, TimeUnit.SECONDS);
         return () -> {

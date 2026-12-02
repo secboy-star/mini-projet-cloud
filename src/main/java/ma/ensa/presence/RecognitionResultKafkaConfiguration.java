@@ -1,6 +1,7 @@
 package ma.ensa.presence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,24 @@ class RecognitionResultKafkaConfiguration {
             @Value("${presence.kafka.bootstrap-servers}") String bootstrapServers,
             @Value("${presence.kafka.notifications-group:presence-attendance-notifications}") String group) {
         return createConsumer(bootstrapServers, group, "attendance.finalized");
+    }
+
+    @Bean(destroyMethod = "close")
+    @ConditionalOnProperty(name = "presence.kafka.photo-recognition-enabled", havingValue = "true")
+    Consumer<String, String> photoRecognitionConsumer(
+            @Value("${presence.kafka.bootstrap-servers}") String bootstrapServers,
+            @Value("${presence.kafka.photo-recognition-group:presence-photo-recognition}") String group) {
+        return createConsumer(bootstrapServers, group, "photo.uploaded");
+    }
+
+    @Bean(destroyMethod = "close")
+    @ConditionalOnProperty(name = "presence.kafka.photo-recognition-enabled", havingValue = "true")
+    AutoCloseable photoRecognitionPolling(@Qualifier("photoRecognitionConsumer") Consumer<String, String> consumer,
+            ObjectMapper json, SwiftRecognitionInput.Recognizer recognizer,
+            @Value("${presence.swift.container-url}") String container, @Value("${presence.swift.token}") String token) {
+        var input = new SwiftRecognitionInput(URI.create(container), token, recognizer);
+        var listener = new PhotoUploadConsumer(consumer, json);
+        return schedulePolling(() -> listener.pollOnce(Duration.ofMillis(500), input), "Photo recognition");
     }
 
     private Consumer<String, String> createConsumer(String bootstrapServers, String group, String topic) {

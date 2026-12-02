@@ -15,10 +15,19 @@ final class PhotoUploadRelay {
     private final PhotoUploadOutboxRepository outbox = new PhotoUploadOutboxRepository();
 
     boolean publishNextInTransaction(DataSource dataSource, Publisher publisher) throws Exception {
+        return inTransaction(dataSource, connection -> publishNext(connection, publisher));
+    }
+
+    @FunctionalInterface
+    interface Transaction {
+        boolean publish(Connection connection) throws Exception;
+    }
+
+    static boolean inTransaction(DataSource dataSource, Transaction transaction) throws Exception {
         try (var connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {
-                boolean published = publishNext(connection, publisher);
+                boolean published = transaction.publish(connection);
                 connection.commit();
                 return published;
             } catch (Exception failure) {

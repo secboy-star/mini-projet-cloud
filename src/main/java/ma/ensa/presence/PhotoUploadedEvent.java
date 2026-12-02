@@ -27,7 +27,7 @@ record PhotoUploadedEvent(UUID eventId, UUID correlationId, UUID sessionId, UUID
                 readId(body, "photoId"), readId(body, "swiftObjectKey"));
     }
 
-    private static UUID readId(JsonNode body, String field) {
+    static UUID readId(JsonNode body, String field) {
         String value = body.path(field).textValue();
         if (value == null || !value.matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")) {
             throw new IllegalArgumentException("Invalid photo event field: " + field);

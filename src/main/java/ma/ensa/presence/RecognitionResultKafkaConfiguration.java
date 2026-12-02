@@ -47,8 +47,12 @@ class RecognitionResultKafkaConfiguration {
     @ConditionalOnProperty(name = "presence.kafka.photo-recognition-enabled", havingValue = "true")
     AutoCloseable photoRecognitionPolling(@Qualifier("photoRecognitionConsumer") Consumer<String, String> consumer,
             ObjectMapper json, SwiftRecognitionInput.Recognizer recognizer,
-            @Value("${presence.swift.container-url}") String container, @Value("${presence.swift.token}") String token) {
-        var input = new SwiftRecognitionInput(URI.create(container), token, recognizer);
+            @Value("${presence.swift.container-url}") String container, @Value("${presence.swift.token}") String token,
+            @Value("${presence.swift.reference-container-url:${presence.swift.container-url}}") String referenceContainer,
+            @Value("${presence.postgres.url}") String url, @Value("${presence.postgres.user:}") String user,
+            @Value("${presence.postgres.password:}") String password) {
+        var input = new SwiftRecognitionInput(URI.create(container), URI.create(referenceContainer), token,
+                dataSource(url, user, password), recognizer);
         var listener = new PhotoUploadConsumer(consumer, json);
         return schedulePolling(() -> listener.pollOnce(Duration.ofMillis(500), input), "Photo recognition");
     }

@@ -1,6 +1,7 @@
 package ma.ensa.presence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
 import java.util.Map;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.Producer;
@@ -13,6 +14,19 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
 class PhotoUploadKafkaConfiguration {
+    @Bean
+    @ConditionalOnProperty(name = "presence.recognition.endpoint")
+    HttpRecognitionInference httpRecognitionInference(
+            @Value("${presence.recognition.endpoint}") String endpoint, ObjectMapper json) {
+        URI uri = URI.create(endpoint);
+        String scheme = uri.getScheme();
+        if (uri.getHost() == null || uri.getUserInfo() != null || uri.getFragment() != null
+                || !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
+            throw new IllegalArgumentException("A valid HTTP(S) recognition endpoint is required");
+        }
+        return new HttpRecognitionInference(uri, json);
+    }
+
     @Bean(destroyMethod = "close")
     @ConditionalOnExpression("${presence.kafka.enabled:false} or "
             + "(${presence.kafka.photo-recognition-enabled:false} and ${presence.recognition.publish-results:false})")

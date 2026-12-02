@@ -10,30 +10,45 @@ import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(name = "presence.kafka.recognition-results-enabled", havingValue = "true")
 class RecognitionResultKafkaConfiguration {
     @Bean(destroyMethod = "close")
+    @ConditionalOnProperty(name = "presence.kafka.recognition-results-enabled", havingValue = "true")
     Consumer<String, String> recognitionResultConsumer(
             @Value("${presence.kafka.bootstrap-servers}") String bootstrapServers,
             @Value("${presence.kafka.recognition-results-group:presence-recognition-results}") String group) {
+        return createConsumer(bootstrapServers, group, "recognition.completed");
+    }
+
+    @Bean(destroyMethod = "close")
+    @ConditionalOnProperty(name = "presence.kafka.notifications-enabled", havingValue = "true")
+    Consumer<String, String> attendanceNotificationConsumer(
+            @Value("${presence.kafka.bootstrap-servers}") String bootstrapServers,
+            @Value("${presence.kafka.notifications-group:presence-attendance-notifications}") String group) {
+        return createConsumer(bootstrapServers, group, "attendance.finalized");
+    }
+
+    private Consumer<String, String> createConsumer(String bootstrapServers, String group, String topic) {
         var consumer = new KafkaConsumer<>(Map.of(
                 "bootstrap.servers", bootstrapServers,
                 "group.id", group,
                 "enable.auto.commit", false, "auto.offset.reset", "earliest",
                 "default.api.timeout.ms", 5000, "max.poll.records", 10),
                 new StringDeserializer(), new StringDeserializer());
-        consumer.subscribe(List.of("recognition.completed"));
+        consumer.subscribe(List.of(topic));
         return consumer;
     }
 
     @Bean(destroyMethod = "close")
-    AutoCloseable recognitionResultPolling(Consumer<String, String> recognitionResultConsumer, ObjectMapper json,
+    @ConditionalOnProperty(name = "presence.kafka.recognition-results-enabled", havingValue = "true")
+    AutoCloseable recognitionResultPolling(@Qualifier("recognitionResultConsumer") Consumer<String, String> recognitionResultConsumer,
+            ObjectMapper json,
             @Value("${presence.postgres.url}") String url, @Value("${presence.postgres.user:}") String user,
             @Value("${presence.postgres.password:}") String password) {
         var dataSource = new PGSimpleDataSource();

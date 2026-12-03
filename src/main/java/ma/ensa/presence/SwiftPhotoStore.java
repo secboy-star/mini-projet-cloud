@@ -12,11 +12,18 @@ final class SwiftPhotoStore {
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     String upload(URI container, String token, String contentType, byte[] photo) throws IOException, InterruptedException {
+        return upload(container, token, contentType, photo, 0);
+    }
+
+    String upload(URI container, String token, String contentType, byte[] photo, long retentionSeconds)
+            throws IOException, InterruptedException {
+        if (retentionSeconds < 0) throw new IllegalArgumentException("Photo retention cannot be negative");
         UUID objectKey = UUID.randomUUID();
         var request = objectRequest(container, token, objectKey)
                 .header("Content-Type", contentType).header("If-None-Match", "*")
-                .PUT(HttpRequest.BodyPublishers.ofByteArray(photo)).build();
-        var response = client.send(request, HttpResponse.BodyHandlers.discarding());
+                .PUT(HttpRequest.BodyPublishers.ofByteArray(photo));
+        if (retentionSeconds > 0) request.header("X-Delete-After", Long.toString(retentionSeconds));
+        var response = client.send(request.build(), HttpResponse.BodyHandlers.discarding());
         if (response.statusCode() != 201) {
             throw new IOException("Swift refused the object write (HTTP " + response.statusCode() + ")");
         }

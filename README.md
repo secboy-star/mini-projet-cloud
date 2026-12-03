@@ -52,6 +52,7 @@ La démo mono-nœud peut valider le flux. Une topologie haute disponibilité dem
 ## Données, accès et observabilité
 
 - PostgreSQL conserve inscriptions, versions de listes, séances, présences, audit et références des objets. Swift conserve les photos privées avec accès restreint, chiffrement et durée de conservation définis pour l’environnement.
+- `presence.swift.photo-retention-seconds` demande à Swift d’expirer les photos déposées après le nombre de secondes configuré. La valeur par défaut `0` omet cet en-tête.
 - Les secrets sont fournis au déploiement. Les journaux utilisent identifiants techniques et codes d’erreur. Les tableaux de bord suivent le retard Kafka, la latence de reconnaissance, les échecs et le nombre de dossiers à revoir.
 - La démo utilise des identifiants et données de test. L’utilisation de données biométriques réelles dépend de la procédure validée par l’établissement. Prévoir une méthode manuelle pour les correspondances incertaines et la gestion des données.
 - Le modèle de reconnaissance sera choisi après vérification de sa licence et de son adéquation, puis épinglé par identifiant et version dans la configuration quand l’intégration sera testée.

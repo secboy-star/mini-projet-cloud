@@ -48,6 +48,8 @@ class PresenceController {
     private String swiftContainer;
     @Value("${presence.swift.token:}")
     private String swiftToken;
+    @Value("${presence.swift.photo-retention-seconds:0}")
+    private long photoRetentionSeconds;
     @Value("${presence.postgres.url:}")
     private String postgresUrl;
     @Value("${presence.postgres.user:}")
@@ -87,7 +89,7 @@ class PresenceController {
             if (sessionId != null && !metadata.lockSession(connection, sessionId)) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Attendance session not found");
             }
-            String key = photoStore.upload(container, swiftToken, "image/png", photo);
+            String key = photoStore.upload(container, swiftToken, "image/png", photo, photoRetentionSeconds);
             UUID objectKey = UUID.fromString(key);
             try {
                 metadata.insert(connection, objectKey, "image/png", photo.length, sessionId);

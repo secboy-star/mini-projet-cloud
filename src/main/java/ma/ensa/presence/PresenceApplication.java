@@ -63,6 +63,11 @@ class PresenceController {
         this.service = service;
     }
 
+    @GetMapping("/healthz")
+    public ResponseEntity<Void> health() {
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping(value = "/api/photos", consumes = "multipart/form-data", produces = "text/plain")
     public ResponseEntity<String> uploadPhoto(@RequestParam("file") MultipartFile file,
             @RequestParam(value = "sessionId", required = false) UUID sessionId) {

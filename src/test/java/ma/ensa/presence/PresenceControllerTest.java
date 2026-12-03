@@ -1,5 +1,6 @@
 package ma.ensa.presence;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +14,12 @@ class PresenceControllerTest {
     private final MockMvc mvc = MockMvcBuilders
             .standaloneSetup(new PresenceController(new PresenceService()))
             .build();
+
+    @Test
+    void respondsToLivenessProbeWithoutExternalServices() throws Exception {
+        mvc.perform(get("/healthz"))
+                .andExpect(status().isNoContent());
+    }
 
     @Test
     void comparesRecognizedStudentsWithTheOfficialRoster() throws Exception {

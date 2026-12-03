@@ -21,6 +21,16 @@
             </p>
             <button type="submit">Envoyer la photo</button>
         </form>
+        <section>
+            <h2>Exporter les présences P/A</h2>
+            <p>Téléchargez le CSV après la finalisation de la séance en mode démonstration.</p>
+            <form action="api/presences/finalized.csv" method="get">
+                <label for="export-session-id">Identifiant de la séance finalisée</label>
+                <input id="export-session-id" name="sessionId" type="text" required
+                       pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}">
+                <button type="submit">Télécharger le CSV</button>
+            </form>
+        </section>
     </main>
 </body>
 </html>

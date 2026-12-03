@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: presence-api
+spec:
+  selector:
+    matchLabels:
+      app: presence-api
+  template:
+    metadata:
+      labels:
+        app: presence-api
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          # Import the CI image archive into the runtime of each demo node.
+          image: presence-cloud:0.1.0-SNAPSHOT
+          imagePullPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+          envFrom:
+            - secretRef:
+                name: presence-api-config
+                optional: true
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http

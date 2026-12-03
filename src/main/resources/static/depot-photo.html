@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Déposer une photo de séance</title>
+</head>
+<body>
+    <main>
+        <h1>Déposer une photo de séance</h1>
+        <p>Pour la démonstration, choisissez une image PNG synthétique. L’API affiche la référence du dépôt après l’envoi.</p>
+        <form action="api/photos" method="post" enctype="multipart/form-data">
+            <p>
+                <label for="session-id">Identifiant de la séance</label>
+                <input id="session-id" name="sessionId" type="text" required
+                       pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}">
+            </p>
+            <p>
+                <label for="photo">Photo PNG</label>
+                <input id="photo" name="file" type="file" accept="image/png" required>
+            </p>
+            <button type="submit">Envoyer la photo</button>
+        </form>
+    </main>
+</body>
+</html>

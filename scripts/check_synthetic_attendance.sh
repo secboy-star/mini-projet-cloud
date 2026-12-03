@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Run from the repository root with the local demo services and a fresh synthetic roster.
+# Run with a fresh local roster. Optionally pass two synthetic portraits for the model server.
 set -euo pipefail
 
 session=00000000-0000-4000-8000-000000000001
 api=http://127.0.0.1:8080/api
 image=$(mktemp)
 trap 'rm -f "$image"' EXIT
-python3 scripts/seed_synthetic_swift.py > "$image"
+python3 scripts/seed_synthetic_swift.py "$@" > "$image"
 
 photo=$(curl -fsS --max-time 10 -F "file=@$image;type=image/png" -F "sessionId=$session" "$api/photos")
 event=

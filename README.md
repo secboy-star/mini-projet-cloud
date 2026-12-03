@@ -60,6 +60,8 @@ L’image `presence-cloud:0.1.0-SNAPSHOT` expose le port 8080. La sonde HTTP est
 Une fois l’image chargée sur les nœuds du cluster autorisé, appliquer les manifestes avec `kubectl apply -f deploy/kubernetes/`.
 Le Service `presence-api` fournit un accès interne. Pour tester depuis le poste de démonstration, lancer `kubectl port-forward --address 127.0.0.1 service/presence-api 8080:http` puis ouvrir `http://127.0.0.1:8080/depot-photo.html`.
 
+Lancer `bash scripts/check_demo_api.sh` pendant la redirection pour vérifier la sonde et le CSV d’aperçu avec des identifiants fictifs.
+
 ## Données, accès et observabilité
 
 - PostgreSQL conserve inscriptions, versions de listes, séances, présences, audit et références des objets. Swift conserve les photos privées avec accès restreint, chiffrement et durée de conservation définis pour l’environnement.

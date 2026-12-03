@@ -49,6 +49,12 @@ Sur Kubernetes, le service de reconnaissance consomme Kafka en groupe. Le dimens
 
 La démo mono-nœud peut valider le flux. Une topologie haute disponibilité demande plusieurs domaines de panne, des réplicas de services, de Kafka et de PostgreSQL, ainsi que des tests de panne et de reprise. La charge est bornée par la taille des photos, les quotas, le nombre maximal de workers et les règles de rétention Swift. À mesurer en TP avant de présenter un résultat de performance.
 
+### Préparer l’image de l’API
+
+`mvn --batch-mode clean package jib:buildTar` teste l’API et crée `target/jib-image.tar` sans démarrer de moteur Docker.
+Sur la machine de démonstration équipée de Docker, charger l’archive avec `docker load -i target/jib-image.tar`.
+L’image `presence-cloud:0.1.0-SNAPSHOT` expose le port 8080. La sonde HTTP est `GET /healthz`.
+
 ## Données, accès et observabilité
 
 - PostgreSQL conserve inscriptions, versions de listes, séances, présences, audit et références des objets. Swift conserve les photos privées avec accès restreint, chiffrement et durée de conservation définis pour l’environnement.

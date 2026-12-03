@@ -36,6 +36,19 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <from><image>gcr.io/distroless/java17-debian12:nonroot@sha256:06484c2a9dcc9070aeafbc0fe752cb9f73bc0cea5c311f6a516e9010061998ad</image></from>
+                    <to><image>presence-cloud:${project.version}</image></to>
+                    <container>
+                        <mainClass>ma.ensa.presence.PresenceApplication</mainClass>
+                        <ports><port>8080</port></ports>
+                    </container>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
